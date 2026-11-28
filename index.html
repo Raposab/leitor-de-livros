@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Leitor — Meu Leitor de Livros TXT</title>
+ 
+    <header>
+   
+
+    <style>
+
+        /* Paleta de Cores:
+
+           Fundo geral: #f5f5f5 (Cinza claro, suave)
+
+           Fundo do conteúdo: #ffffff (Branco)
+
+           Destaque/Ações (Primária): #007bff (Azul moderno e amigável)
+
+           Texto (Escuro): #333333 (Preto suave)
+
+           Bordas/Linhas: #e0e0e0 (Cinza muito claro)
+
+        */
+
+    
+
+        body {
+
+            font-family: 'Georgia', serif; /* Fonte mais clássica para leitura */
+
+            max-width: 900px; /* Aumenta um pouco a largura máxima */
+
+            margin: 0 auto;
+
+            padding: 30px; /* Aumenta o padding para mais espaço */
+
+            line-height: 1.7; /* Aumenta a altura da linha para melhor legibilidade */
+
+            background-color:#A6C3AB; /* Fundo geral cinza claro */
+
+            color: #333333; /* Cor do texto mais escura e suave */
+
+        }
+
+       
+
+        /* --- Título do Livro --- */
+
+        #livro-titulo {
+
+            text-align: center;
+
+            color: #FAF4E8; /* Usa a cor primária */
+
+            font-size: 2.2em;
+
+            margin-bottom: 30px;
+
+            font-weight: 700;
+
+        }
+
+
+
+        /* --- Conteúdo Principal (Onde o texto aparece) --- */
+
+        #conteudo-pagina {
+
+            border: 1px solid #e0e0e0; /* Borda mais suave */
+
+            padding: 35px; /* Aumenta o padding interno */
+
+            min-height: 500px;
+
+            margin-bottom: 30px;
+
+            background-color: #FAF4E8;
+
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08); /* Sombra mais sutil e elevante */
+
+            white-space: pre-wrap;
+
+            border-radius: 8px; /* Cantos arredondados */
+
+            font-size: 1.1em; /* Texto um pouco maior */
+
+        }
+
+
+
+        .highlight {
+
+            background-color: #ffeb3b; /* Amarelo um pouco mais suave para destaque */
+
+            padding: 2px 4px;
+
+            border-radius: 3px;
+
+        }
+
+       
+
+        /* --- Controles (Botões de navegação) --- */
+
+        #controles {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            padding: 10px 0;
+
+        }
+
+       
+
+        button {
+
+            padding: 12px 20px;
+
+            font-size: 16px;
+
+            cursor: pointer;
+
+            background-color: #dddddd;
+
+            border: none;
+
+            border-radius: 20px; /* Mais arredondado para um visual moderno */
+
+            transition: all 0.3s ease; /* Transição em todos os estados */
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.5px;
+
+            font-weight: 600;
+
+            box-shadow: 0 2px 5px rgba(0, 123, 255, 0.3);
+
+        }
+
+       
+
+        button:hover {
+
+            background-color:#7ee6f8; /* Azul mais escuro no hover */
+
+            transform: translateY(-1px); /* Pequeno efeito de elevação */
+
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.4);
+
+        }
+
+       
+
+        button:disabled {
+
+            background-color: #cccccc;
+
+            color: #666666;
+
+            cursor: not-allowed;
+
+            box-shadow: none;
+
+            transform: none;
+
+        }
+
+
+
+        /* --- Galeria de Livros e Capas --- */
+
+        #galeria-livros {
+
+            margin-bottom: 20px !important;
+
+        }
+
+
+
+        .book-thumb {
+
+            cursor: pointer;
+
+            transition: transform 0.2s ease, box-shadow 0.2s ease; /* Transição mais suave e com sombra */
+
+            border-radius: 8px; /* Arredonda a borda do container da capa */
+
+            position: relative;
+
+            outline: none; /* Remove o outline feio */
+
+        }
+
+
+
+        .book-thumb:focus, .book-thumb:hover {
+
+            transform: translateY(-8px);
+
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2); /* Sombra maior para destaque */
+
+        }
+
+
+
+        .book-thumb img {
+
+            border-radius: 6px;
+
+            width: 130px; /* Capas um pouco maiores */
+
+            height: 190px;
+
+            object-fit: cover;
+
+            display: block;
+
+            border: 1px solid #000; /* Borda sutil na capa */
+
+        }
+
+
+
+        /* título da capa: oculto por padrão, aparece ao hover */
+
+        .book-thumb .cover-title{margin:8px 0 0;font-size:14px;color:#444;opacity:0;transform:translateY(6px);transition:opacity 180ms ease,transform 180ms ease;pointer-events:none;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+
+        .book-thumb:hover .cover-title{opacity:1;transform:translateY(0);pointer-events:auto}
+
+       
+
+
+        /* --- Seleção de Livros --- */
+
+        .select-controls-container {
+
+            margin-bottom: 30px;
+
+            /* deixar o container externo transparente para que cada painel tenha seu próprio quadro */
+            padding: 8px 0;
+            background-color: transparent;
+            border-radius: 0;
+            box-shadow: none;
+            display: block; /* ocupa a largura disponível */
+
+        }
+
+
+
+        label {
+
+            color: #555555;
+
+            font-weight: 600;
+
+        }
+
+
+
+        #select-texto {
+
+            padding: 10px 12px;
+
+            font-size: 16px;
+
+            border: 1px solid #cccccc;
+
+            border-radius: 5px;
+
+            min-width: 200px;
+
+            color: #333333;
+
+        }
+
+
+
+        /* --- Indicador de Página --- */
+
+        #numero-pagina {
+
+            font-size: 1.1em;
+
+            font-weight: 600;
+
+            color: #555555;
+
+            padding: 5px 10px;
+
+            border-radius: 5px;
+
+            background-color: #eeeeee;
+
+        }
+
+        /* Painéis lado a lado - quadros separados */
+        .panel-container{
+            display:flex;
+            gap:20px;
+            justify-content:center;
+            align-items:stretch; /* manter altura igual */
+            max-width:820px;
+            margin:12px auto 0;
+        }
+        .voice-panel, .chrono-panel{
+            background-color:#faf4e8; /* quadro com fundo sólido */
+            border-radius:12px;
+            padding:18px 20px;
+            box-shadow:0 8px 20px rgba(0,0,0,0.08);
+            border:1px solid #e6e6e6;
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+        }
+        .voice-panel{flex:1 1 62%;min-width:340px}
+        .chrono-panel{flex:0 0 32%;min-width:200px}
+        .chrono-display{background:#f7f9fb;padding:12px 16px;border-radius:10px;border:1px solid #e6e6e6;text-align:center;font-weight:700}
+        .chrono-buttons{display:flex;gap:8px;justify-content:center}
+        .chrono-buttons button{padding:8px 12px;border-radius:10px;border:none;background:#eee;color:#222;cursor:pointer}
+
+        /* --- Menu hambúrguer (painel lateral) --- */
+        .hamburger{
+            position:fixed;
+            top:18px;
+            left:18px;
+            z-index:1200;
+            width:44px;
+            height:44px;
+            border-radius:10px;
+            background:#ffffffcc;
+            border:1px solid #e6e6e6;
+            display:flex;align-items:center;justify-content:center;
+            font-size:22px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.08)
+        }
+        .hamburger:focus{outline:none;box-shadow:0 8px 22px rgba(0,0,0,0.12)}
+        .hamburger-panel{
+            position:fixed;top:0;left:0;height:100vh;width:280px;transform:translateX(-320px);
+            background:#FAF4E8;border-right:1px solid #e6e6e6;box-shadow:4px 0 30px rgba(0,0,0,0.08);
+            padding:20px;z-index:1150;transition:transform .28s ease;
+            display:flex;flex-direction:column;gap:12px
+        }
+        .hamburger-panel.open{transform:translateX(0)}
+        .hamburger-panel h3{margin:0 0 8px;font-size:1.05em;color:#163d2f}
+        .hamburger-panel a{color:#163d2f;text-decoration:none;padding:10px 12px;border-radius:8px;background:#fff;border:1px solid #e6e6e6;display:inline-block}
+        .hamburger-close{margin-top:auto;padding:8px 10px;border-radius:8px;border:none;background:#eee;cursor:pointer}
+
+
+       
+
+    </style>
+
+</head>
+
+<body>
+
+
+
+    <h1 id="livro-titulo">Meu Leitor de Livros 📖</h1>
+
+    <!-- Botão hambúrguer para abrir painel lateral -->
+    <button id="hamburger" class="hamburger" aria-label="Abrir menu">☰</button>
+    <nav id="hamburger-panel" class="hamburger-panel" aria-hidden="true">
+        <h3>Menu</h3>
+        <a href="reader.html" id="link-reader">Catálogo</a>
+        <!-- link adicional para render.html se necessário -->
+        <a href="render.html" id="link-render" style="display:none">render.html</a>
+        <button class="hamburger-close" id="hamburger-close">Fechar</button>
+    </nav>
+
+
+
+    <div class="select-controls-container" style="text-align:center;">
+
+        <!-- catálogo de capas removido -->
+
+       
+
+        <div style="text-align:center;">
+
+            <label for="select-texto" style="margin-right:8px;">Escolha o texto:</label>
+
+            <select id="select-texto">
+
+                <option value="Alice.txt">Alice no País das maravilhas </option>
+
+                <option value="agentecombinamosdenãomorrer.txt">Agente combinamos de não morrer</option>
+
+                <option value="desenredo.txt">Desenredo</option>
+
+                <option value="pequenoprincipe.txt">O pequeno princepe</option>
+
+                <option value="revoluçaodosbixos.txt">A revolução dos bichos</option>
+
+                <option value="ocasodavara.txt">O caso da vara</option>
+
+                <option value="memoriaspostumas.txt">Memória Póstumas de Brás Cubas</option>
+
+                <option value="acartomante.txt">A cartomante</option>
+
+                <option value="local">Arquivo local...</option>
+
+            </select>
+
+            <button id="btn-carregar" onclick="carregarLivro()" style="margin-left:10px;">Carregar Livro</button>
+
+            <input id="input-file" type="file" accept=".txt" style="display:none; margin-left:8px;" />
+
+        </div>
+
+        <!-- Controles TTS: voz / velocidade / pitch / pré-visualização (novo layout) -->
+        <div class="panel-container" style="text-align:center;margin-top:12px;">
+            <div class="voice-panel">
+                <h2>Painel de voz</h2>
+                <div class="voice-controls-row">
+                    <select id="voice-select">
+                        <option value="">Carregando vozes...</option>
+                    </select>
+                    <label for="voice-rate" style="margin-left:8px;">Velocidade</label>
+                    <input id="voice-rate" type="range" min="0.5" max="2" step="0.1" value="1" style="vertical-align:middle;width:120px;margin-left:6px;"> <span id="voice-rate-val">1.0</span>
+                    <label for="voice-pitch" style="margin-left:8px;">Tom de voz</label>
+                    <input id="voice-pitch" type="range" min="0.5" max="2" step="0.1" value="1" style="vertical-align:middle;width:120px;margin-left:6px;"> <span id="voice-pitch-val">1.0</span>
+                    <button id="btn-voice-preview">Pré-visualizar</button>
+                </div>
+            </div>
+            <div class="chrono-panel">
+                <h2 style="margin:0;font-size:1.05em;color:#1f2524;font-weight:700">cronômetro</h2>
+                <div class="chrono-display" id="elapsed-display">00:00:00</div>
+                <div class="chrono-buttons">
+                    <button id="elapsed-start">Iniciar</button>
+                    <button id="elapsed-pause">Pausar</button>
+                    <button id="elapsed-reset">Reset</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+
+    <div id="conteudo-pagina">
+
+        Seja bem-vindo(a) ao seu leitor de livros! Selecione uma capa acima ou escolha um texto para começar a leitura.
+
+    </div>
+
+
+
+    <div id="controles">
+
+        <button id="btn-anterior" onclick="paginaAnterior()" disabled>Página Anterior</button>
+
+        <span id="numero-pagina">Página 0 de 0</span>
+
+        <button id="btn-proxima" onclick="proximaPagina()" disabled>Próxima Página</button>
+
+        <button id="btn-ler" onclick="lerTexto()" disabled>Ler</button>
+
+    </div>
+
+
+
+    <script src="script.js"></script>
+    <script>
+        // Script simples para abrir/fechar o painel hambúrguer
+        (function(){
+            const btn = document.getElementById('hamburger');
+            const panel = document.getElementById('hamburger-panel');
+            const closeBtn = document.getElementById('hamburger-close');
+            function open(){ panel.classList.add('open'); panel.setAttribute('aria-hidden','false'); }
+            function close(){ panel.classList.remove('open'); panel.setAttribute('aria-hidden','true'); }
+            btn && btn.addEventListener('click', function(e){ e.stopPropagation(); open(); });
+            closeBtn && closeBtn.addEventListener('click', function(e){ e.stopPropagation(); close(); });
+            // fechar ao clicar fora
+            document.addEventListener('click', function(e){ if(panel.classList.contains('open') && !panel.contains(e.target) && e.target !== btn){ close(); } });
+            // fechar com ESC
+            document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+        })();
+    </script>
+
+</body>
+
+</html>

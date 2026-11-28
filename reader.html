@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Leitor — Seu Catálogo de Livros</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+        /* Variáveis CSS para temas */
+        :root {
+            --cor-fundo-geral:#A6C3AB;
+            --cor-fundo-contraste: #ffffff;
+            --cor-primaria: #031c36;
+            --cor-texto-principal: #333333;
+            --cor-borda-suave: #e0e0e0;
+            --cor-texto-suave: #000000;
+        }
+
+        body { 
+            font-family: 'Open Sans', Arial, sans-serif; /* Fonte moderna para interface */
+            max-width: 1100px; /* Aumenta a largura para caber mais capas */
+            margin: 0 auto; 
+            padding: 20px; 
+            background-color: var(--cor-fundo-geral);
+            color: var(--cor-texto-principal);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* --- Título Principal e Boas-Vindas --- */
+        #cabecalho-principal {
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+
+        #livro-titulo { 
+            color: var(--cor-primaria);
+            font-size: 2.8em;
+            margin-bottom: 5px;
+            font-weight: 800;
+        }
+        
+        #boas-vindas {
+            font-size: 1.2em;
+            color: var(--cor-texto-suave);
+            margin-bottom: 30px;
+        }
+
+        /* --- Barra de Pesquisa --- */
+        #barra-busca {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        #input-busca {
+            padding: 12px 20px 12px 50px; /* Mais padding à esquerda para o ícone */
+            font-size: 16px;
+            border: 2px solid var(--cor-borda-suave);
+            border-radius: 25px;
+            width: 100%;
+            max-width: 500px;
+            transition: border-color 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            background-color: var(--cor-fundo-contraste);
+            background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg viewBox="0 0 24 24" fill="%23999" xmlns="http://www.w3.org/2000/svg"%3e%3cpath d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"%3e%3c/path%3e%3c/svg%3e'); /* Ícone de lupa */
+            background-repeat: no-repeat;
+            background-position: 15px center;
+            background-size: 20px;
+        }
+        #input-busca:focus {
+            border-color: var(--cor-primaria);
+            outline: none;
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.1);
+        }
+
+        /* --- Galeria de Livros (Catálogo) --- */
+        #galeria-livros {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* Layout de grade responsivo */
+            gap: 30px;
+            justify-items: center;
+            margin-bottom: 50px;
+            padding: 0 20px;
+        }
+
+        .book-thumb { 
+            cursor: pointer; 
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 8px; 
+            position: relative;
+            outline: none;
+            text-align: center;
+            max-width: 150px;
+        }
+
+        .book-thumb:focus, .book-thumb:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 15px 25px rgba(0,0,0,0.2); 
+        }
+
+        .book-thumb img { 
+            border-radius: 6px; 
+            width: 100%; /* Ajusta a largura para o container */
+            height: 210px; /* Altura um pouco maior para capas */
+            object-fit: cover; 
+            display: block; 
+            border: 1px solid var(--cor-borda-suave); 
+        }
+
+        /* Título da Capa */
+        .cover-title {
+            margin: 10px 0 0;
+            font-size: 1em;
+            font-weight: 600;
+            color: var(--cor-texto-principal);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .cover-title a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .cover-title a:hover {
+            color: var(--cor-primaria);
+        }
+
+        /* --- Elementos Escondidos --- */
+        /* Esconde a área de seleção e botões de carregamento de arquivo local */
+        .select-controls-container, #conteudo-pagina, #controles {
+            display: none !important; 
+        }
+
+        /* --- Rodapé --- */
+        #rodape {
+            margin-top: auto; /* Empurra o rodapé para baixo */
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid var(--cor-borda-suave);
+            color: var(--cor-texto-suave);
+            font-size: 0.9em;
+            background-color: var(--cor-fundo-contraste);
+        }
+        #rodape a {
+            color: var(--cor-primaria);
+            text-decoration: none;
+        }
+        #rodape a:hover {
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+    <header id="cabecalho-principal">
+        <h1 id="livro-titulo">Leitura Digital 📖</h1>
+        <p id="boas-vindas">Explore nossa coleção e encontre sua próxima aventura literária.</p>
+    </header>
+
+    <div id="barra-busca">
+        <input type="text" id="input-busca" placeholder="Buscar por título ou autor..." aria-label="Buscar livros">
+    </div>
+
+    <div id="galeria-livros">
+        <div class="book-thumb" role="link" tabindex="0" onclick="location.href='index.html?file=Alice.txt'">
+            <img src="covers/Alice.jpg" alt="Capa Alice no País das maravilhas" width="150" height="210" loading="lazy" />
+            <p class="cover-title">Alice no País das Maravilhas</p>
+        </div>
+        <div class="book-thumb" role="link" tabindex="0" onclick="location.href='index.html?file=agentecombinamosdenãomorrer.txt'">
+            <img src="covers/agentecombinamosdenãomorrer.jpg" alt="Capa Agente..." width="150" height="210" loading="lazy" />
+            <p class="cover-title">agente combinamosdenãomorrer</p>
+        </div>
+        <div class="book-thumb" role="link" tabindex="0" onclick="location.href='index.html?file=desenredo.txt'">
+            <img src="covers/desenredo.jpg" alt="Capa Desenredo" width="150" height="210" loading="lazy" />
+            <p class="cover-title">Desenredo</p>
+        </div>
+        <div class="book-thumb" role="link" tabindex="0" onclick="location.href='index.html?file=domcasmurro.txt'">
+            <img src="covers/Dom Casmurro.jpg" alt="Capa Dom casmurro" width="150" height="210" loading="lazy" />
+            <p class="cover-title">Dom Casmurro</p>
+        </div>
+        <div class="book-thumb" role="link" tabindex="0" onclick="location.href='index.html?file=pequenoprincipe.txt'">
+            <img src="covers/pequeno.png" alt="Capa O Pequeno Príncipe" width="150" height="210" loading="lazy" />
+            <p class="cover-title">O Pequeno Príncipe</p>
+        </div>
+         <div class="book-thumb" role="link" tabindex="0" onclick="location.href='index.html?file=revoluçaodosbixos.txt'">
+            <img src="covers/revoluçaodosbixos.png" alt="A revoluçao dos bichos" width="150" height="210" loading="lazy" />
+            <p class="cover-title">A revolução dos bichos</p>
+        </div>
+        <div class="book-thumb" role="link" tabindex="0" onclick="location.href='index.html?file=ocasodavara.txt'">
+            <img src="covers/ocasodavara.jpeg" alt="O caso da vara" width="150" height="210" loading="lazy" />
+            <p class="cover-title">O caso da vara</p>
+        </div>
+         <div class="book-thumb" role="link" tabindex="0" onclick="location.href='index.html?file=acartomante.txt'">
+            <img src="covers/acartomante.webp" alt="A cartomante" width="150" height="210" loading="lazy" />
+            <p class="cover-title">A cartomante</p>
+        </div>
+         <div class="book-thumb" role="link" tabindex="0" onclick="location.href='index.html?file=memoriaspostumas.txt'">
+            <img src="covers/memoriaspostumas.webp" alt="Memória Póstumas de Brás Cubas " width="150" height="210" loading="lazy" />
+            <p class="cover-title">Memória Póstumas de Brás Cubas </p>
+        </div>
+    </div>
+
+    <div class="select-controls-container" style="text-align:center;">
+        <label for="select-texto" style="margin-right:8px;">Escolha o texto:</label>
+        <select id="select-texto">
+            <option value="Alice.txt">Alice no País das Maravilhas </option>
+            <option value="agentecombinamosdenãomorrer.txt">agentecombinamosdenãomorrer</option>
+            <option value="desenredo.txt">desenredo</option>
+            <option value="pequenoprincipe.txt">O Pequeno Príncipe</option>
+            <option value="pequenoprincipe.txt">A revolução dos bichos</option>
+            <option value="ocasodavara.txt">O caso da vara</option>
+            <option value="acartomante.txt">A cartomante</option>
+            <option value="memoriaspostumas.txt">Memória Póstumas de Brás Cubas</option>
+            <option value="local">Arquivo local...</option>
+        </select>
+        <button id="btn-carregar" onclick="carregarLivro()" style="margin-left:10px;">Carregar Livro</button>
+        <input id="input-file" type="file" accept=".txt" style="display:none; margin-left:8px;" />
+    </div>
+
+    <div id="conteudo-pagina">
+        Conteúdo da página de leitura (OCULTO)
+    </div>
+
+    <div id="controles">
+        <button id="btn-anterior" onclick="paginaAnterior()" disabled>Página Anterior</button>
+        <span id="numero-pagina">Página 0 de 0</span>
+        <button id="btn-proxima" onclick="proximaPagina()" disabled>Próxima Página</button>
+        <button id="btn-ler" onclick="lerTexto()" disabled>Ler</button>
+    </div>
+
+
+    <!-- Script que torna a lupa funcional: filtra capas enquanto digita e abre a primeira encontrada ao pressionar Enter -->
+    <script>
+    (function(){
+        const input = document.getElementById('input-busca');
+        const gallery = document.getElementById('galeria-livros');
+        if(!input || !gallery) return;
+        const thumbs = Array.from(gallery.querySelectorAll('.book-thumb'));
+
+        function normalize(text){
+            return (text||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+        }
+
+        function filter(){
+            const q = normalize(input.value.trim());
+            thumbs.forEach(t => {
+                const title = t.querySelector('.cover-title')?.textContent || '';
+                const alt = t.querySelector('img')?.alt || '';
+                const data = normalize(title + ' ' + alt);
+                const match = q === '' || data.indexOf(q) !== -1;
+                t.style.display = match ? '' : 'none';
+            });
+        }
+
+        input.addEventListener('input', filter);
+
+        input.addEventListener('keydown', function(e){
+            if(e.key === 'Enter'){
+                e.preventDefault();
+                const visible = thumbs.filter(t => t.style.display !== 'none');
+                if(visible.length > 0){
+                    // dispara o clique na primeira capa visível (vai chamar carregarLivro)
+                    visible[0].click();
+                }
+            }
+        });
+
+        // Se a página recebeu uma query ?q=texto, popula a busca
+        try{
+            const params = new URLSearchParams(location.search);
+            const q = params.get('q');
+            if(q){ input.value = q; filter(); }
+        }catch(e){ /* não crítico */ }
+
+    })();
+    </script>
+
+    <script src="script.js"></script>
+</body>
+</html>
